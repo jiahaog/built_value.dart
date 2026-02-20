@@ -1348,15 +1348,9 @@ abstract class ValueSourceClass
           (field) => field.builtValueField.compare ?? settings.defaultCompare,
         )
         .toList();
-    var comparedFunctionFields =
-        comparedFields.where((field) => field.isFunctionType).toList();
     result.writeln('@override');
     result.writeln('bool operator==(Object other) {');
     result.writeln('  if (identical(other, this)) return true;');
-
-    if (comparedFunctionFields.isNotEmpty) {
-      result.writeln('  final dynamic _\$dynamicOther = other;');
-    }
     result.writeln('  return other is $name${forBuilder ? 'Builder' : ''}');
     if (comparedFields.isNotEmpty) {
       result.writeln('&&');
@@ -1364,9 +1358,7 @@ abstract class ValueSourceClass
         comparedFields.map((field) {
           var nameOrThisDotName =
               field.name == 'other' ? 'this.other' : field.name;
-          return field.isFunctionType
-              ? '$nameOrThisDotName == _\$dynamicOther.${field.name}'
-              : '$nameOrThisDotName == other.${field.name}';
+          return '$nameOrThisDotName == other.${field.name}';
         }).join('&&'),
       );
     }
